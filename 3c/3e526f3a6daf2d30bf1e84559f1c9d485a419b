@@ -1,0 +1,19 @@
+src/instrument.js
+  s_59531207fcdae1::t_e182e8094cda61 9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c3e526f3a6daf2d30bf1e84559f1c9d485a419b",
+  "prompts": {},
+  "sessions": {
+    "s_59531207fcdae1": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "guiltless-lime",
+        "model": "unknown"
+      },
+      "human_author": "Sahil Singh <Sahil.Singh@peerislands.io>"
+    }
+  }
+}
