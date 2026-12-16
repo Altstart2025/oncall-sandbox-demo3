@@ -1,0 +1,32 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 0.9.1"
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm test
+      - name: Create the GitHub release (previous tags stay for rollback)
+        run: gh release create "v${{ inputs.version }}" --generate-notes --target "${{ github.sha }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Deploy (Render API)
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+        run: |
+          if [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
+              -d '{"clearCache":"do_not_clear"}' "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
+          else
+            echo "RENDER_API_KEY or RENDER_SERVICE_ID not set; skipping deploy"
+          fi
