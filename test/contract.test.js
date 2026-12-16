@@ -17,3 +17,16 @@ test("an advisory without alt_band is rejected", () => {
   const { alt_band, ...rest } = v2;
   assert.throws(() => validateAdvisory(rest), ContractError);
 });
+
+// Task 1: v3 severity.level normalisation
+const v3base = { id: "ADV-1004", region: "EU-EAST", severity: { level: "high" }, alt_band: "FL200-FL300", issued_at: "2026-12-16T17:26:38Z" };
+
+test("a v3 advisory with severity.level passes the contract", () => {
+  const result = validateAdvisory(v3base);
+  assert.equal(result.risk_level, "high");
+});
+
+test("a v3 advisory with invalid severity is rejected", () => {
+  const bad = { ...v3base, severity: { level: "unknown" } };
+  assert.throws(() => validateAdvisory(bad), ContractError);
+});
