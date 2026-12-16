@@ -6,4 +6,6 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN,
   release: process.env.RELEASE ?? process.env.npm_package_version,
   environment: process.env.SENTRY_ENVIRONMENT ?? "production",
+  // Report every failure, not only the first of a repeat: the on-call health check counts events.
+  integrations: (defaults) => defaults.filter((i) => i.name !== "Dedupe"),
 });
