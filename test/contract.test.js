@@ -30,3 +30,23 @@ test("a v3 advisory with invalid severity is rejected", () => {
   const bad = { ...v3base, severity: { level: "unknown" } };
   assert.throws(() => validateAdvisory(bad), ContractError);
 });
+
+// Task 2: v3 altitude object normalisation
+const v3full = { id: "ADV-1005", region: "EU-WEST", severity: { level: "elevated" }, altitude: { from: 200, to: 300, unit: "FL" }, issued_at: "2026-12-16T17:30:00Z" };
+
+test("a v3 advisory with altitude FL unit is normalised to FL<from>-FL<to> alt_band", () => {
+  const result = validateAdvisory(v3full);
+  assert.equal(result.alt_band, "FL200-FL300");
+});
+
+test("a v3 advisory with altitude non-FL unit is normalised to <from>-<to> alt_band", () => {
+  const rec = { ...v3full, altitude: { from: 0, to: 100, unit: "ft" } };
+  const result = validateAdvisory(rec);
+  assert.equal(result.alt_band, "0-100");
+});
+
+test("a v3 advisory with neither alt_band nor altitude is rejected", () => {
+  const rec = { ...v3full };
+  delete rec.altitude;
+  assert.throws(() => validateAdvisory(rec), ContractError);
+});

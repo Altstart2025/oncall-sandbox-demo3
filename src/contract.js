@@ -16,6 +16,10 @@ export function normalizeAdvisory(raw) {
   if (out.risk_level === undefined && raw.severity?.level !== undefined) {
     out.risk_level = raw.severity.level;
   }
+  if (out.alt_band === undefined && raw.altitude != null && typeof raw.altitude === "object") {
+    const { from, to, unit } = raw.altitude;
+    out.alt_band = unit === "FL" ? `FL${from}-FL${to}` : `${from}-${to}`;
+  }
   return out;
 }
 
